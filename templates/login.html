@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card neon-card">
+        <h2>Enter the Stadium</h2>
+        <p class="auth-subtitle">Join the live action and make predictions.</p>
+        
+        <form method="POST" action="{{ url_for('login') }}" class="auth-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" placeholder="e.g. footyfan99" required autocomplete="off" autofocus>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-block">Kick Off</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

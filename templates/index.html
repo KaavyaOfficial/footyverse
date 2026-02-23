@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Match Center</h1>
+    <p>Select a match to start predicting live events!</p>
+</div>
+
+<div class="matches-grid">
+    {% for match in matches %}
+    <a href="{{ url_for('match_view', match_id=match.id) }}" class="match-card {% if match.status == 'LIVE' %}match-live{% endif %}">
+        <div class="match-status-pill {{ match.status|lower }}">
+            {% if match.status == 'LIVE' %}
+                <span class="live-dot"></span> LIVE • {{ match.match_minute }}'
+            {% else %}
+                {{ match.status }}
+            {% endif %}
+        </div>
+        <h3 class="match-title">{{ match.title }}</h3>
+        <p class="match-action-text">Join match →</p>
+    </a>
+    {% else %}
+    <div class="empty-state">
+        <p>No matches available right now.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

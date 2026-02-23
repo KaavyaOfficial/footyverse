@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block extra_head %}
+<!-- Auto-refresh every 10 seconds -->
+<meta http-equiv="refresh" content="10">
+{% endblock %}
+
+{% block content %}
+<div class="leaderboard-container">
+    <div class="flex justify-between items-center mb-lg">
+        <h1 class="page-title" style="margin-bottom: 0;">
+            {% if is_match_specific %}
+            Match Leaderboard: <span class="text-neon" style="font-size: 1.2rem;">{{ match_title }}</span>
+            {% else %}
+            Global Leaderboard
+            {% endif %}
+        </h1>
+    </div>
+    
+    <!-- Leaderboard Navigation Tabs -->
+    <div class="tabs-nav flex gap-md" style="margin-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 1rem;">
+        <a href="{{ url_for('leaderboard') }}" class="tab-btn {% if not is_match_specific %}active{% endif %}">Global</a>
+        
+        <div class="dropdown">
+            <button class="tab-btn dropdown-btn {% if is_match_specific %}active{% endif %}">
+                By Match ▼
+            </button>
+            <div class="dropdown-content panel-glass">
+                {% for m in available_matches %}
+                <a href="{{ url_for('leaderboard', match_id=m.id) }}" class="{% if current_match_id == m.id %}text-neon{% endif %}">
+                    {{ m.title }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="table-card">
+        <table class="leaderboard-table">
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>User</th>
+                    <th>
+                        {% if is_match_specific %}Match Points{% else %}Total Points{% endif %}
+                    </th>
+                    <th>Streak</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for leader in leaders %}
+                <tr {% if current_user and current_user.username == leader.username %}class="highlight-row"{% endif %}>
+                    <td>{{ loop.index }}</td>
+                    <td class="user-cell">
+                        <span class="avatar"></span> 
+                        {{ leader.username }} 
+                        {% if loop.index == 1 %}<span class="rank-icon">👑</span>{% endif %}
+                    </td>
+                    <td class="points-cell">
+                        {% if is_match_specific %}
+                            {{ leader.total_match_points }}
+                        {% else %}
+                            {{ leader.points }}
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if is_match_specific %}
+                            {{ leader.current_streak }} 🔥
+                        {% else %}
+                            {{ leader.streak }} 🔥
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="text-center">No leaders yet. Start playing!</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

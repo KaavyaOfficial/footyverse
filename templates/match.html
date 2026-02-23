@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block extra_head %}
+{% if match.status == 'LIVE' %}
+<!-- Auto-refresh every 5 seconds for LIVE matches -->
+<meta http-equiv="refresh" content="5">
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="match-dashboard">
+    <!-- Scoreboard Header -->
+    <section class="scoreboard neon-card">
+        <div class="team team-home">
+            <div class="crest crest-home"></div>
+            <h2>{{ match.title.split(' vs ')[0] }}</h2>
+        </div>
+        <div class="match-info">
+            {% if match.status == 'LIVE' %}
+            <div class="live-badge pulse-anim">LIVE</div>
+            <div class="match-time">{{ match.match_minute }}'</div>
+            {% elif match.status == 'SCHEDULED' %}
+            <div class="status-badge">Upcoming</div>
+            <div class="match-time">0'</div>
+            {% else %}
+            <div class="status-badge">Full Time</div>
+            <div class="match-time">90'</div>
+            {% endif %}
+        </div>
+        <div class="team team-away">
+            <div class="crest crest-away"></div>
+            <h2>{{ match.title.split(' vs ')[1] if ' vs ' in match.title else 'Away' }}</h2>
+        </div>
+    </section>
+
+    <div class="dashboard-grid">
+        <!-- Main Panel: Predictions -->
+        <section class="predictions-panel">
+            <h3>Prediction Center</h3>
+            
+            {% if active_window %}
+            <div class="prediction-card active-window glass-panel">
+                <div class="window-header">
+                    <span class="live-dot"></span> Active Prediction <span class="cost-badge">-2 Tokens</span>
+                </div>
+                <div class="question-box">
+                    <h4>{{ active_window.question }}</h4>
+                </div>
+                
+                {% if user_prediction %}
+                <div class="predicted-state">
+                    <p>You predicted: <strong>Option {{ user_prediction.selected_option }}</strong></p>
+                    <p class="wait-text">Waiting for resolution...</p>
+                </div>
+                {% else %}
+                <form action="{{ url_for('predict', window_id=active_window.id) }}" method="POST" class="prediction-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <div class="options-grid">
+                        <button type="submit" name="option" value="A" class="option-btn">A: {{ active_window.option_a }}</button>
+                        <button type="submit" name="option" value="B" class="option-btn">B: {{ active_window.option_b }}</button>
+                        <button type="submit" name="option" value="C" class="option-btn">C: {{ active_window.option_c }}</button>
+                        <button type="submit" name="option" value="D" class="option-btn">D: {{ active_window.option_d }}</button>
+                    </div>
+                </form>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="prediction-card empty-window glass-panel">
+                {% if match.status == 'LIVE' %}
+                <div class="loader"></div>
+                <p>Waiting for the next prediction window to open...</p>
+                {% else %}
+                <p>Predictions are only available during live matches.</p>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- History -->
+            {% if resolved_windows %}
+            <div class="history-panel">
+                <h3>Recent Results</h3>
+                {% for w in resolved_windows %}
+                <div class="history-card {% if w.selected_option == w.correct_option %}history-win{% elif w.selected_option %}history-loss{% endif %}">
+                    <div class="hist-header">
+                        <span class="hist-q">{{ w.question }}</span>
+                        <span class="hist-result">Result: Option {{ w.correct_option }}</span>
+                    </div>
+                    {% if w.selected_option %}
+                        <div class="hist-user-res">
+                            You chose {{ w.selected_option }}.
+                            {% if w.selected_option == w.correct_option %}
+                                <span class="points-earned">+{{ w.points_earned }} pts</span>
+                            {% else %}
+                                <span class="streak-lost">Streak reset</span>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <div class="hist-user-res">You did not participate.</div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </section>
+
+        <!-- Sidebar: Live Events -->
+        <aside class="events-sidebar glass-panel">
+            <h3>Live Match Feed</h3>
+            <div class="events-list">
+                {% for event in events %}
+                <div class="event-item new-event">
+                    <div class="event-time">{{ event.minute }}'</div>
+                    <div class="event-details">
+                        <span class="event-type type-{{ event.event_type|lower }}">{{ event.event_type.replace('_', ' ') }}</span>
+                        <p class="event-desc">{{ event.description }}</p>
+                    </div>
+                </div>
+                {% else %}
+                <p class="empty-feed">No events yet.</p>
+                {% endfor %}
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}

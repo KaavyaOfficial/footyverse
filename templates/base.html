@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pulse11 - Live Football Reaction</title>
+    <!-- Dark Stadium Theme, modern sports UI -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-brand">
+            <a href="{{ url_for('index') }}" class="pulse-logo">PULSE<span class="neon-text">11</span></a>
+        </div>
+        {% if current_user %}
+        <div class="user-stats">
+            <div class="stat-badge tooltip">
+                <span class="stat-icon">🔥</span> <span class="stat-val">{{ current_user.streak }}</span>
+                <span class="tooltiptext">Current Streak (Multiplier)</span>
+            </div>
+            <div class="stat-badge tooltip">
+                <span class="stat-icon">🪙</span> <span class="stat-val">{{ current_user.tokens }}</span>
+                <span class="tooltiptext">Tokens (Cost 2 per play)</span>
+            </div>
+            <div class="stat-badge tooltip stat-points">
+                <span class="stat-icon">⭐</span> <span class="stat-val">{{ current_user.points }}</span>
+                <span class="tooltiptext">Total Points</span>
+            </div>
+        </div>
+        <nav class="nav-links">
+            <a href="{{ url_for('leaderboard') }}" class="nav-btn">Leaderboard</a>
+            <a href="{{ url_for('logout') }}" class="nav-btn logout-btn">Logout ({{ current_user.username }})</a>
+        </nav>
+        {% endif %}
+    </header>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
+        
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 Pulse11. Built with Flask.</p>
+    </footer>
+</body>
+</html>
